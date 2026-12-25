@@ -3,393 +3,485 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SSL Colombia | Facility Services — Soluciones Integrales</title>
+<title>SSL Colombia | Facility Services — Soluciones Integrales en Infraestructura</title>
 <meta name="description" content="SSL Colombia SAS Facility Services: mantenimientos locativos, limpieza de fachadas, sistemas contra incendios, aire acondicionado, plagas, señalización, mobiliario y suministros corporativos en Bogotá.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --yellow:#FFD100;
-    --yellow-dark:#E6BC00;
-    --ink:#1D1D1B;
-    --gray:#4A4A4A;
-    --gray-soft:#767676;
-    --bg-soft:#F4F5F6;
-    --white:#fff;
-    --radius:14px;
-    --shadow:0 10px 30px rgba(0,0,0,.08);
-    --shadow-lg:0 20px 50px rgba(0,0,0,.14);
-    --max:1180px;
+    --yellow-dim:#E6BC00;
+    --black:#0B0B0C;
+    --black-2:#131315;
+    --black-3:#1B1B1E;
+    --white:#F5F5F3;
+    --gray:#9A9A97;
+    --line:rgba(255,255,255,.12);
+    --radius:18px;
+    --font-head:'Anton',Impact,sans-serif;
+    --font-body:'Space Grotesk',system-ui,sans-serif;
+    --max:1240px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{
-    font-family:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-    color:var(--gray);
-    background:var(--white);
+    font-family:var(--font-body);
+    background:var(--black);
+    color:var(--white);
     line-height:1.6;
+    overflow-x:hidden;
     -webkit-font-smoothing:antialiased;
   }
+  body.locked{overflow:hidden}
   img{max-width:100%;display:block}
-  a{text-decoration:none;color:inherit}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+  ::selection{background:var(--yellow);color:var(--black)}
   .container{width:min(100% - 2.5rem,var(--max));margin-inline:auto}
+  h1,h2,h3,.head{font-family:var(--font-head);font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:.98}
 
-  /* ---------- Top bar ---------- */
-  .topbar{
-    background:var(--ink);color:#D9D9D9;font-size:.86rem;
-    padding:.55rem 0;
+  /* ============ PRELOADER ============ */
+  #loader{
+    position:fixed;inset:0;z-index:200;background:var(--black);
+    display:grid;place-items:center;transition:opacity .6s,visibility .6s;
   }
-  .topbar .container{display:flex;flex-wrap:wrap;gap:.4rem 2rem;align-items:center;justify-content:space-between}
-  .topbar-item{display:flex;align-items:center;gap:.5rem}
-  .topbar-item svg{width:15px;height:15px;fill:var(--yellow);flex:none}
-  .topbar-item strong{color:#fff;font-weight:600}
-  .socials{display:flex;gap:.6rem}
-  .socials a{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);transition:.25s}
-  .socials a:hover{background:var(--yellow);transform:translateY(-2px)}
-  .socials svg{width:14px;height:14px;fill:#fff;transition:.25s}
-  .socials a:hover svg{fill:var(--ink)}
+  #loader.done{opacity:0;visibility:hidden}
+  .load-logo{font-family:var(--font-head);font-size:clamp(2.5rem,9vw,5rem);color:var(--yellow);position:relative;overflow:hidden}
+  .load-logo span{display:inline-block;animation:loadUp .7s cubic-bezier(.2,.8,.2,1) both}
+  .load-logo span:nth-child(2){animation-delay:.1s;color:var(--white)}
+  .load-logo span:nth-child(3){animation-delay:.2s}
+  @keyframes loadUp{from{transform:translateY(110%)}to{transform:none}}
+  .load-bar{width:min(260px,60vw);height:3px;background:#26262a;margin-top:1.2rem;overflow:hidden;border-radius:2px}
+  .load-bar i{display:block;height:100%;width:40%;background:var(--yellow);animation:loadBar 1s ease-in-out infinite}
+  @keyframes loadBar{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
 
-  /* ---------- Header ---------- */
+  /* ============ CURSOR ============ */
+  .cursor,.cursor-dot{position:fixed;top:0;left:0;pointer-events:none;z-index:300;border-radius:50%;mix-blend-mode:difference}
+  .cursor{width:36px;height:36px;border:1.5px solid var(--yellow);transition:transform .18s ease,width .2s,height .2s,background .2s}
+  .cursor-dot{width:5px;height:5px;background:var(--yellow)}
+  .cursor.grow{width:64px;height:64px;background:rgba(255,209,0,.18);border-color:transparent}
+  @media(hover:none),(max-width:900px){.cursor,.cursor-dot{display:none}}
+
+  /* ============ PROGRESS ============ */
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--yellow),#fff);z-index:120;transition:width .1s linear}
+
+  /* ============ TOP BAR ============ */
+  .topbar{background:var(--yellow);color:var(--black);font-size:.8rem;font-weight:600;padding:.5rem 0}
+  .topbar .container{display:flex;flex-wrap:wrap;gap:.4rem 1.8rem;align-items:center;justify-content:space-between}
+  .topbar a{border-bottom:1px solid transparent;transition:.2s}
+  .topbar a:hover{border-color:var(--black)}
+  .topbar-item{display:flex;align-items:center;gap:.45rem}
+  .topbar svg{width:14px;height:14px;fill:var(--black)}
+  .socials{display:flex;gap:.5rem}
+  .socials a{width:26px;height:26px;border-radius:50%;background:var(--black);display:grid;place-items:center;transition:.25s}
+  .socials a:hover{transform:translateY(-3px) rotate(-8deg)}
+  .socials svg{width:13px;height:13px;fill:var(--yellow)}
+
+  /* ============ HEADER ============ */
   header{
-    position:sticky;top:0;z-index:60;
-    background:var(--yellow);
-    box-shadow:0 2px 14px rgba(0,0,0,.10);
-    transition:background .3s, box-shadow .3s;
+    position:sticky;top:0;z-index:100;
+    background:rgba(11,11,12,.85);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);transition:.3s;
   }
-  header.scrolled{background:rgba(255,209,0,.96);backdrop-filter:blur(8px);box-shadow:0 6px 24px rgba(0,0,0,.16)}
-  .nav{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:74px}
-  .logo{display:flex;align-items:center;gap:.7rem}
-  .logo-mark{
-    background:var(--gray);color:var(--yellow);
-    font-weight:800;font-size:1.05rem;letter-spacing:.03em;
-    padding:.45rem .6rem;border-radius:6px;line-height:1;
-  }
+  header.hide{transform:translateY(-100%)}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:72px}
+  .logo{display:flex;align-items:center;gap:.65rem}
+  .logo-mark{background:var(--yellow);color:var(--black);font-family:var(--font-head);font-size:1.15rem;padding:.35rem .55rem;line-height:1;border-radius:4px}
   .logo-text{line-height:1}
-  .logo-text b{display:block;font-size:1.5rem;font-weight:800;color:var(--gray);letter-spacing:-.02em}
-  .logo-text span{font-size:.72rem;letter-spacing:.34em;color:var(--gray-soft);text-transform:lowercase}
-  nav ul{list-style:none;display:flex;gap:.2rem;align-items:center}
+  .logo-text b{display:block;font-family:var(--font-head);font-size:1.4rem;color:var(--white);letter-spacing:.02em}
+  .logo-text span{font-size:.62rem;letter-spacing:.4em;color:var(--yellow);text-transform:uppercase}
+  nav ul{list-style:none;display:flex;gap:.15rem;align-items:center}
   nav a{
-    display:block;padding:.6rem .95rem;border-radius:8px;
-    font-weight:600;font-size:.93rem;color:var(--ink);
-    text-transform:uppercase;letter-spacing:.02em;transition:.2s;
+    display:block;padding:.55rem .9rem;font-size:.86rem;font-weight:600;
+    text-transform:uppercase;letter-spacing:.08em;color:var(--gray);transition:.2s;position:relative;
   }
-  nav a:hover,nav a.active{background:var(--ink);color:#fff}
-  .burger{display:none;background:none;border:0;cursor:pointer;padding:.4rem}
-  .burger span{display:block;width:26px;height:3px;background:var(--ink);margin:5px 0;border-radius:2px;transition:.3s}
+  nav a::after{content:"";position:absolute;left:.9rem;right:.9rem;bottom:.3rem;height:2px;background:var(--yellow);transform:scaleX(0);transform-origin:left;transition:.3s}
+  nav a:hover,nav a.active{color:var(--white)}
+  nav a:hover::after,nav a.active::after{transform:scaleX(1)}
+  .burger{display:none;background:none;border:0;cursor:pointer;padding:.5rem;z-index:160}
+  .burger span{display:block;width:27px;height:3px;background:var(--yellow);margin:5px 0;border-radius:2px;transition:.3s}
   .burger.open span:nth-child(1){transform:translateY(8px) rotate(45deg)}
   .burger.open span:nth-child(2){opacity:0}
   .burger.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
 
-  /* ---------- Hero ---------- */
+  /* ============ HERO ============ */
   .hero{
-    position:relative;min-height:clamp(480px,78vh,680px);
-    display:flex;align-items:center;
-    background:#111 url('https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=1900&q=80') center/cover no-repeat;
-    overflow:hidden;
+    position:relative;min-height:clamp(560px,92vh,940px);
+    display:flex;align-items:flex-end;overflow:hidden;
+    background:#000 url('https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=2000&q=80') center/cover no-repeat;
   }
   .hero::before{
     content:"";position:absolute;inset:0;
-    background:linear-gradient(100deg,rgba(15,15,15,.88) 0%,rgba(15,15,15,.55) 45%,rgba(15,15,15,.15) 100%);
+    background:linear-gradient(180deg,rgba(11,11,12,.75) 0%,rgba(11,11,12,.25) 40%,rgba(11,11,12,.95) 100%);
   }
-  .hero::after{
-    content:"";position:absolute;left:0;bottom:0;width:100%;height:6px;
-    background:linear-gradient(90deg,var(--yellow) 0 33%,var(--gray) 33% 66%,var(--yellow) 66% 100%);
+  .hero-grid{
+    position:absolute;inset:0;opacity:.14;
+    background-image:linear-gradient(var(--yellow) 1px,transparent 1px),linear-gradient(90deg,var(--yellow) 1px,transparent 1px);
+    background-size:70px 70px;mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%);
   }
-  .hero .container{position:relative;z-index:2;padding:4.5rem 0}
-  .hero-badge{
-    display:inline-flex;align-items:center;gap:.5rem;
-    background:var(--yellow);color:var(--ink);
-    font-weight:800;letter-spacing:.12em;text-transform:uppercase;
-    font-size:.85rem;padding:.45rem 1rem;border-radius:4px;
-    margin-bottom:1.2rem;
+  .hero .container{position:relative;z-index:2;padding:7rem 0 4rem}
+  .hero-tag{
+    display:inline-flex;align-items:center;gap:.6rem;font-size:.78rem;font-weight:700;
+    letter-spacing:.3em;text-transform:uppercase;color:var(--yellow);margin-bottom:1.4rem;
   }
-  .hero h1{
-    color:#fff;font-size:clamp(2.3rem,6vw,4.3rem);
-    font-weight:800;line-height:1.03;letter-spacing:-.02em;
-    max-width:15ch;text-transform:uppercase;
-  }
-  .hero h1 em{font-style:normal;color:var(--yellow);display:block}
-  .hero p{color:#E8E8E8;font-size:clamp(1rem,2vw,1.22rem);max-width:52ch;margin-top:1.2rem}
-  .hero-actions{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:2.1rem}
+  .hero-tag::before{content:"";width:44px;height:2px;background:var(--yellow)}
+  .hero h1{font-size:clamp(3rem,10vw,7.5rem);color:var(--white)}
+  .hero h1 .line{display:block;overflow:hidden}
+  .hero h1 .line i{display:block;font-style:normal;animation:heroUp 1s cubic-bezier(.16,1,.3,1) both}
+  .hero h1 .line:nth-child(2) i{animation-delay:.12s}
+  .hero h1 .line:nth-child(3) i{animation-delay:.24s}
+  @keyframes heroUp{from{transform:translateY(110%)}to{transform:none}}
+  .hero h1 em{font-style:normal;color:var(--yellow);-webkit-text-stroke:2px var(--yellow);color:transparent}
+  .hero p{max-width:52ch;color:#D8D8D4;font-size:clamp(1rem,2vw,1.18rem);margin-top:1.5rem;animation:fadeUp 1s .5s both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:1rem;margin-top:2.4rem;animation:fadeUp 1s .65s both}
   .btn{
-    display:inline-flex;align-items:center;gap:.55rem;
-    font-weight:700;font-size:.97rem;letter-spacing:.03em;
-    padding:.95rem 1.7rem;border-radius:8px;border:2px solid transparent;
-    cursor:pointer;transition:.25s;text-transform:uppercase;
+    display:inline-flex;align-items:center;gap:.6rem;font-weight:700;font-size:.92rem;
+    letter-spacing:.1em;text-transform:uppercase;padding:1.05rem 2rem;border-radius:60px;
+    border:2px solid transparent;cursor:pointer;transition:.3s;position:relative;overflow:hidden;
   }
-  .btn-primary{background:var(--yellow);color:var(--ink)}
-  .btn-primary:hover{background:#fff;transform:translateY(-3px);box-shadow:var(--shadow-lg)}
-  .btn-ghost{border-color:rgba(255,255,255,.55);color:#fff}
-  .btn-ghost:hover{border-color:var(--yellow);color:var(--yellow);transform:translateY(-3px)}
-  .hero-stats{
-    position:relative;z-index:2;
-    background:rgba(20,20,20,.72);backdrop-filter:blur(6px);
-    border-top:1px solid rgba(255,255,255,.12);
+  .btn-y{background:var(--yellow);color:var(--black)}
+  .btn-y:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(255,209,0,.35)}
+  .btn-o{border-color:rgba(255,255,255,.4);color:var(--white);background:transparent}
+  .btn-o:hover{border-color:var(--yellow);color:var(--yellow);transform:translateY(-4px)}
+  .hero-scroll{
+    position:absolute;right:6%;bottom:4rem;z-index:2;writing-mode:vertical-rl;
+    font-size:.7rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gray);
+    display:flex;align-items:center;gap:1rem;
   }
-  .hero-stats .container{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;padding:1.5rem 0}
-  .stat b{display:block;color:var(--yellow);font-size:2rem;font-weight:800;line-height:1.1}
-  .stat span{color:#DDD;font-size:.9rem;letter-spacing:.04em;text-transform:uppercase}
+  .hero-scroll::after{content:"";width:1px;height:70px;background:linear-gradient(var(--yellow),transparent);animation:scrollLine 1.6s infinite}
+  @keyframes scrollLine{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
-  /* ---------- Sections ---------- */
-  section{padding:5rem 0}
-  .section-alt{background:var(--bg-soft)}
-  .section-head{text-align:center;max-width:720px;margin:0 auto 3rem}
-  .section-head .kicker{
-    color:var(--gray-soft);font-weight:700;letter-spacing:.28em;
-    text-transform:uppercase;font-size:.78rem;display:block;margin-bottom:.7rem;
-  }
-  .section-head h2{
-    font-size:clamp(1.8rem,4vw,2.7rem);font-weight:800;color:var(--ink);
-    text-transform:uppercase;letter-spacing:-.01em;line-height:1.15;
-    position:relative;padding-bottom:1.1rem;
-  }
-  .section-head h2::after{
-    content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);
-    width:74px;height:4px;background:var(--yellow);border-radius:2px;
-  }
-  .section-head p{margin-top:1.1rem;color:var(--gray-soft);font-size:1.05rem}
+  /* ============ MARQUEE ============ */
+  .marquee{background:var(--yellow);color:var(--black);overflow:hidden;padding:.9rem 0;border-block:3px solid var(--black);transform:rotate(-1deg);margin:-1.5rem -2% 0;width:104%}
+  .marquee-track{display:flex;gap:2.5rem;width:max-content;animation:marq 26s linear infinite}
+  .marquee:hover .marquee-track{animation-play-state:paused}
+  .marquee span{font-family:var(--font-head);font-size:1.5rem;text-transform:uppercase;display:flex;align-items:center;gap:2.5rem;white-space:nowrap}
+  .marquee span::after{content:"◆";font-size:.9rem}
+  @keyframes marq{to{transform:translateX(-50%)}}
 
-  /* ---------- Services ---------- */
-  .grid-services{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1.4rem}
-  .service{
-    background:#fff;border:1px solid #ECECEC;border-radius:var(--radius);
-    padding:2rem 1.6rem;text-align:center;position:relative;overflow:hidden;
-    transition:.3s;
-  }
-  .service::before{
-    content:"";position:absolute;top:0;left:0;width:100%;height:5px;
-    background:var(--yellow);transform:scaleX(0);transform-origin:left;transition:.35s;
-  }
-  .service:hover{transform:translateY(-8px);box-shadow:var(--shadow-lg);border-color:transparent}
-  .service:hover::before{transform:scaleX(1)}
-  .service .icon{
-    width:74px;height:74px;margin:0 auto 1.2rem;border-radius:50%;
-    background:var(--bg-soft);display:grid;place-items:center;transition:.3s;
-  }
-  .service:hover .icon{background:var(--yellow)}
-  .service .icon svg{width:36px;height:36px;stroke:var(--gray);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:.3s}
-  .service:hover .icon svg{stroke:var(--ink)}
-  .service h3{font-size:1rem;font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:.03em;line-height:1.4}
-  .service p{font-size:.92rem;color:var(--gray-soft);margin-top:.6rem}
-  .service .more{
-    display:inline-flex;align-items:center;gap:.35rem;margin-top:.9rem;
-    font-weight:700;font-size:.82rem;color:var(--ink);text-transform:uppercase;letter-spacing:.08em;
-    opacity:0;transform:translateY(6px);transition:.3s;
-  }
-  .service:hover .more{opacity:1;transform:none}
+  /* ============ SECTIONS ============ */
+  section{padding:6.5rem 0;position:relative}
+  .sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.5rem;margin-bottom:3.5rem}
+  .kicker{display:inline-flex;align-items:center;gap:.6rem;font-size:.75rem;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--yellow);margin-bottom:1rem}
+  .kicker::before{content:"";width:30px;height:2px;background:var(--yellow)}
+  .sec-head h2{font-size:clamp(2.2rem,6vw,4.4rem);color:var(--white)}
+  .sec-head h2 span{color:transparent;-webkit-text-stroke:1.5px var(--yellow)}
+  .sec-head p{max-width:44ch;color:var(--gray)}
 
-  /* ---------- Why us ---------- */
-  .why{display:grid;grid-template-columns:1.05fr 1fr;gap:3.5rem;align-items:center}
-  .why-media{position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-lg)}
-  .why-media img{height:100%;object-fit:cover;aspect-ratio:4/3}
-  .why-media .badge{
-    position:absolute;right:1.2rem;bottom:1.2rem;background:var(--yellow);
-    color:var(--ink);padding:1rem 1.3rem;border-radius:10px;font-weight:800;
-    line-height:1.15;text-align:center;box-shadow:var(--shadow);
+  /* ============ SERVICIOS (lista interactiva) ============ */
+  .svc-list{border-top:1px solid var(--line)}
+  .svc-row{
+    border-bottom:1px solid var(--line);padding:1.7rem .5rem;cursor:pointer;
+    display:grid;grid-template-columns:70px 1fr auto;gap:1.5rem;align-items:center;
+    transition:.35s;position:relative;overflow:hidden;
   }
-  .why-media .badge b{display:block;font-size:2.1rem}
-  .why-list{list-style:none;display:grid;gap:1.1rem;margin-top:1.6rem}
-  .why-list li{display:flex;gap:.9rem;align-items:flex-start}
-  .why-list .check{
-    flex:none;width:26px;height:26px;border-radius:50%;background:var(--yellow);
-    display:grid;place-items:center;margin-top:.15rem;
+  .svc-row::before{content:"";position:absolute;inset:0;background:var(--yellow);transform:translateY(101%);transition:.4s cubic-bezier(.16,1,.3,1);z-index:0}
+  .svc-row:hover::before,.svc-row.open::before{transform:none}
+  .svc-row > *{position:relative;z-index:1;transition:color .3s}
+  .svc-row:hover .num,.svc-row.open .num{color:var(--black)}
+  .svc-row:hover h3,.svc-row.open h3{color:var(--black)}
+  .svc-row:hover .plus,.svc-row.open .plus{background:var(--black);color:var(--yellow);transform:rotate(45deg)}
+  .num{font-family:var(--font-head);font-size:1.1rem;color:var(--yellow)}
+  .svc-row h3{font-size:clamp(1.3rem,3.4vw,2.2rem);color:var(--white);transition:.3s}
+  .plus{
+    width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);
+    display:grid;place-items:center;font-size:1.4rem;color:var(--yellow);transition:.35s;flex:none;
   }
-  .why-list .check svg{width:14px;height:14px;stroke:var(--ink);stroke-width:3;fill:none}
-  .why-list b{color:var(--ink);display:block;font-size:1.02rem}
-  .why-list span{font-size:.94rem;color:var(--gray-soft)}
+  .svc-detail{
+    max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.16,1,.3,1);
+    background:var(--black-2);border-bottom:1px solid var(--line);
+  }
+  .svc-detail.open{max-height:340px}
+  .svc-detail-inner{display:grid;grid-template-columns:1fr 1fr;gap:2rem;padding:2rem .5rem}
+  .svc-detail img{border-radius:12px;height:190px;object-fit:cover;width:100%}
+  .svc-detail p{color:var(--gray);margin-bottom:1rem}
+  .svc-detail ul{list-style:none;display:grid;gap:.5rem}
+  .svc-detail li{display:flex;gap:.6rem;align-items:center;font-size:.92rem;color:#CFCFCB}
+  .svc-detail li::before{content:"▸";color:var(--yellow)}
 
-  /* ---------- Projects ---------- */
-  .projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.3rem}
-  .project{
-    position:relative;border-radius:var(--radius);overflow:hidden;
-    aspect-ratio:4/3;box-shadow:var(--shadow);
+  /* ============ STATS / ABOUT ============ */
+  .about{background:var(--black-2);border-block:1px solid var(--line)}
+  .about-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:4rem;align-items:center}
+  .about-media{position:relative;border-radius:var(--radius);overflow:hidden}
+  .about-media img{width:100%;aspect-ratio:4/3.4;object-fit:cover;transition:transform .8s}
+  .about-media:hover img{transform:scale(1.06)}
+  .about-media .frame{position:absolute;inset:14px;border:2px solid var(--yellow);border-radius:12px;pointer-events:none;mix-blend-mode:screen}
+  .about-badge{
+    position:absolute;left:-10px;bottom:26px;background:var(--yellow);color:var(--black);
+    padding:1.1rem 1.4rem;border-radius:14px;font-family:var(--font-head);line-height:1;
+    box-shadow:0 18px 40px rgba(0,0,0,.5);
   }
-  .project img{width:100%;height:100%;object-fit:cover;transition:.5s}
-  .project:hover img{transform:scale(1.08)}
-  .project .overlay{
-    position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;
-    padding:1.4rem;color:#fff;
-    background:linear-gradient(to top,rgba(0,0,0,.85) 0%,rgba(0,0,0,.15) 55%,transparent 100%);
-    opacity:.92;transition:.3s;
+  .about-badge b{display:block;font-size:2.6rem}
+  .about-badge span{font-family:var(--font-body);font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  .about h2{font-size:clamp(2rem,5vw,3.6rem);margin:.6rem 0 1.2rem}
+  .about h2 span{color:transparent;-webkit-text-stroke:1.5px var(--yellow)}
+  .about p{color:var(--gray);margin-bottom:1rem}
+  .about-list{list-style:none;display:grid;gap:.9rem;margin-top:1.6rem}
+  .about-list li{display:flex;gap:.9rem;align-items:flex-start}
+  .about-list i{
+    flex:none;width:26px;height:26px;border-radius:7px;background:var(--yellow);color:var(--black);
+    display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.85rem;margin-top:.15rem;
   }
-  .project:hover .overlay{opacity:1}
-  .project .tag{
-    align-self:flex-start;background:var(--yellow);color:var(--ink);
-    font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
-    padding:.28rem .65rem;border-radius:4px;margin-bottom:.6rem;
-  }
-  .project h3{font-size:1.12rem;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
-  .project p{font-size:.88rem;color:#DDD;max-height:0;overflow:hidden;transition:.35s}
-  .project:hover p{max-height:80px;margin-top:.35rem}
+  .about-list b{color:var(--white);display:block}
+  .about-list small{color:var(--gray);font-size:.9rem}
 
-  /* ---------- Clients ---------- */
-  .clients-track{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.3rem}
-  .client{
-    background:#fff;border:1px solid #E8E8E8;border-radius:var(--radius);
-    min-height:120px;display:grid;place-items:center;padding:1.4rem;
-    font-weight:800;color:var(--gray-soft);text-align:center;font-size:1.05rem;
-    letter-spacing:.02em;transition:.3s;filter:grayscale(1);opacity:.8;
-  }
-  .client:hover{filter:none;opacity:1;transform:translateY(-6px);box-shadow:var(--shadow);color:var(--ink);border-color:var(--yellow)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:4.5rem}
+  .stat{background:var(--black-2);padding:2.2rem 1.5rem;text-align:center;transition:.3s}
+  .stat:hover{background:var(--yellow);color:var(--black)}
+  .stat b{font-family:var(--font-head);font-size:clamp(2.4rem,5vw,3.6rem);color:var(--yellow);display:block;line-height:1}
+  .stat:hover b{color:var(--black)}
+  .stat span{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gray)}
+  .stat:hover span{color:var(--black)}
 
-  /* ---------- CTA / Form ---------- */
+  /* ============ PROYECTOS ============ */
+  .proj-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:1.2rem}
+  .proj{
+    position:relative;border-radius:var(--radius);overflow:hidden;cursor:pointer;
+    min-height:250px;grid-column:span 4;background:var(--black-3);
+  }
+  .proj.big{grid-column:span 6;min-height:340px}
+  .proj.tall{grid-row:span 2;min-height:520px}
+  .proj img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;transition:transform .7s,filter .5s;filter:grayscale(.45) brightness(.8)}
+  .proj:hover img{transform:scale(1.08);filter:none}
+  .proj .meta{
+    position:absolute;inset:auto 0 0 0;z-index:2;padding:1.6rem;
+    background:linear-gradient(transparent,rgba(0,0,0,.9));
+    transform:translateY(8px);transition:.4s;
+  }
+  .proj:hover .meta{transform:none}
+  .proj .tag{display:inline-block;background:var(--yellow);color:var(--black);font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:.25rem .65rem;border-radius:4px;margin-bottom:.6rem}
+  .proj h3{font-size:1.35rem;color:#fff}
+  .proj p{font-size:.86rem;color:#C9C9C5;max-height:0;overflow:hidden;transition:.4s}
+  .proj:hover p{max-height:70px;margin-top:.3rem}
+  .proj .zoom{
+    position:absolute;top:14px;right:14px;z-index:2;width:42px;height:42px;border-radius:50%;
+    background:var(--yellow);color:var(--black);display:grid;place-items:center;font-size:1.1rem;font-weight:700;
+    opacity:0;transform:scale(.5);transition:.35s;
+  }
+  .proj:hover .zoom{opacity:1;transform:none}
+
+  /* Lightbox */
+  .lightbox{position:fixed;inset:0;z-index:150;background:rgba(5,5,6,.94);display:none;align-items:center;justify-content:center;padding:2rem;backdrop-filter:blur(8px)}
+  .lightbox.open{display:flex;animation:fade .3s}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .lightbox img{max-width:min(1000px,92vw);max-height:80vh;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.7);border:2px solid var(--yellow)}
+  .lightbox .cap{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);font-family:var(--font-head);font-size:1.3rem;color:var(--yellow);text-align:center}
+  .lb-btn{position:absolute;top:50%;transform:translateY(-50%);background:var(--yellow);border:0;color:var(--black);width:52px;height:52px;border-radius:50%;font-size:1.3rem;cursor:pointer;font-weight:700;z-index:2;transition:.2s}
+  .lb-btn:hover{transform:translateY(-50%) scale(1.1)}
+  #lbPrev{left:4%}#lbNext{right:4%}
+  #lbClose{top:4%;right:4%;position:absolute;transform:none}
+
+  /* ============ TESTIMONIOS ============ */
+  .testi{background:var(--yellow);color:var(--black);overflow:hidden}
+  .testi .kicker{color:var(--black)}
+  .testi .kicker::before{background:var(--black)}
+  .testi h2{font-size:clamp(2rem,5vw,3.6rem);color:var(--black)}
+  .testi-wrap{position:relative;min-height:240px}
+  .slide{position:absolute;inset:0;opacity:0;transform:translateX(60px);transition:.6s cubic-bezier(.16,1,.3,1);pointer-events:none}
+  .slide.on{opacity:1;transform:none;pointer-events:auto;position:relative}
+  .slide q{font-family:var(--font-head);font-size:clamp(1.4rem,3.6vw,2.6rem);text-transform:none;line-height:1.25;display:block;quotes:"“" "”"}
+  .slide .who{display:flex;align-items:center;gap:1rem;margin-top:1.8rem}
+  .slide .who img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid var(--black)}
+  .slide .who b{display:block;font-size:1rem}
+  .slide .who span{font-size:.85rem;opacity:.75}
+  .testi-nav{display:flex;gap:.8rem;margin-top:2rem}
+  .testi-nav button{width:52px;height:52px;border-radius:50%;border:2px solid var(--black);background:transparent;cursor:pointer;font-size:1.2rem;transition:.25s}
+  .testi-nav button:hover{background:var(--black);color:var(--yellow)}
+  .dots{display:flex;gap:.5rem;align-items:center;margin-left:1rem}
+  .dots i{width:10px;height:10px;border-radius:50%;background:rgba(0,0,0,.3);cursor:pointer;transition:.2s}
+  .dots i.on{background:var(--black);width:28px;border-radius:6px}
+
+  /* ============ CLIENTES ============ */
+  .clients{background:var(--black-2);border-block:1px solid var(--line)}
+  .clients-marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,black 12%,black 88%,transparent)}
+  .clients-track{display:flex;gap:1.2rem;width:max-content;animation:marq 30s linear infinite}
+  .clients-marquee:hover .clients-track{animation-play-state:paused}
+  .client-card{
+    background:var(--black-3);border:1px solid var(--line);border-radius:14px;
+    padding:1.6rem 2.4rem;font-family:var(--font-head);font-size:1.25rem;color:var(--gray);
+    white-space:nowrap;transition:.3s;text-transform:uppercase;
+  }
+  .client-card:hover{color:var(--yellow);border-color:var(--yellow);transform:translateY(-6px)}
+
+  /* ============ CTA / FORM ============ */
   .cta{
-    position:relative;color:#fff;overflow:hidden;
-    background:#111 url('https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1900&q=80') center/cover no-repeat;
+    background:#000 url('https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=2000&q=80') center/cover fixed no-repeat;
+    position:relative;
   }
-  .cta::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,10,.92) 0%,rgba(10,10,10,.6) 60%,rgba(10,10,10,.35) 100%)}
-  .cta .container{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:center}
-  .cta h2{font-size:clamp(1.7rem,4vw,2.6rem);font-weight:800;text-transform:uppercase;line-height:1.15}
-  .cta h2 span{color:var(--yellow)}
-  .cta p{margin-top:1rem;color:#DDD;max-width:44ch}
-  .cta .contact-inline{display:flex;flex-wrap:wrap;gap:1.2rem;margin-top:1.6rem}
-  .contact-inline a{display:flex;align-items:center;gap:.55rem;font-weight:600;color:#fff;transition:.2s}
-  .contact-inline a:hover{color:var(--yellow)}
-  .contact-inline svg{width:18px;height:18px;fill:var(--yellow)}
+  .cta::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(8,8,9,.97) 30%,rgba(8,8,9,.75) 100%)}
+  .cta .container{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+  .cta h2{font-size:clamp(2.2rem,6vw,4.2rem)}
+  .cta h2 span{color:transparent;-webkit-text-stroke:2px var(--yellow)}
+  .cta p{color:var(--gray);margin-top:1.2rem;max-width:44ch}
+  .contact-cards{display:grid;gap:1rem;margin-top:2.2rem}
+  .c-card{
+    display:flex;gap:1rem;align-items:center;background:rgba(255,255,255,.05);
+    border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.3rem;transition:.3s;
+  }
+  .c-card:hover{background:var(--yellow);color:var(--black);border-color:var(--yellow);transform:translateX(8px)}
+  .c-card .ic{width:46px;height:46px;border-radius:12px;background:var(--yellow);color:var(--black);display:grid;place-items:center;flex:none;transition:.3s}
+  .c-card:hover .ic{background:var(--black);color:var(--yellow)}
+  .c-card svg{width:20px;height:20px;fill:currentColor}
+  .c-card b{display:block;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gray);transition:.3s}
+  .c-card:hover b{color:rgba(0,0,0,.65)}
+  .c-card span{font-weight:600;font-size:1rem}
   form{
-    background:rgba(255,255,255,.97);border-radius:var(--radius);
-    padding:2rem;box-shadow:var(--shadow-lg);display:grid;gap:1rem;
+    background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:22px;
+    padding:2.2rem;backdrop-filter:blur(12px);display:grid;gap:1rem;
   }
-  form h3{color:var(--ink);font-size:1.3rem;font-weight:800;text-transform:uppercase}
+  form h3{font-size:1.7rem;color:var(--white);margin-bottom:.3rem}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
   input,textarea{
-    width:100%;padding:.9rem 1rem;border:1.5px solid #DDD;border-radius:8px;
-    font-family:inherit;font-size:.97rem;color:var(--ink);background:#FAFAFA;transition:.2s;
+    width:100%;padding:1rem 1.1rem;border:1.5px solid var(--line);border-radius:12px;
+    background:rgba(0,0,0,.35);color:var(--white);font-family:inherit;font-size:.96rem;transition:.25s;
   }
-  input:focus,textarea:focus{outline:none;border-color:var(--yellow);background:#fff;box-shadow:0 0 0 4px rgba(255,209,0,.25)}
+  input::placeholder,textarea::placeholder{color:#77777A}
+  input:focus,textarea:focus{outline:none;border-color:var(--yellow);box-shadow:0 0 0 4px rgba(255,209,0,.15);background:rgba(0,0,0,.55)}
   textarea{min-height:120px;resize:vertical}
   form .btn{justify-content:center;border:0}
-  .form-note{font-size:.78rem;color:var(--gray-soft);text-align:center}
-  .form-ok{display:none;background:#E9F7EF;border:1px solid #B7E4C7;color:#1B7A43;padding:.8rem 1rem;border-radius:8px;font-size:.92rem;text-align:center}
+  .form-note{font-size:.76rem;color:#77777A;text-align:center}
+  .form-ok{display:none;background:rgba(255,209,0,.15);border:1px solid var(--yellow);color:var(--yellow);padding:.85rem 1rem;border-radius:12px;font-size:.92rem;text-align:center}
 
-  /* ---------- Footer ---------- */
-  footer{background:var(--ink);color:#B9B9B9;padding-top:4rem;font-size:.94rem}
-  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.3fr;gap:2.5rem;padding-bottom:3rem}
-  .foot-brand .logo-mark{background:#333}
-  .foot-brand .logo-text b{color:#fff}
-  .foot-brand .logo-text span{color:#999}
-  .foot-brand p{margin-top:1.1rem;max-width:34ch}
-  footer h4{color:#fff;font-size:.95rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-bottom:1.1rem;position:relative;padding-bottom:.6rem}
-  footer h4::after{content:"";position:absolute;left:0;bottom:0;width:34px;height:3px;background:var(--yellow)}
-  footer ul{list-style:none;display:grid;gap:.55rem}
-  footer ul a{transition:.2s}
+  /* ============ NEWSLETTER ============ */
+  .news{background:var(--yellow);color:var(--black);padding:3rem 0}
+  .news .container{display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center;justify-content:space-between}
+  .news h3{font-size:clamp(1.4rem,3.5vw,2.2rem)}
+  .news p{font-weight:600;opacity:.8}
+  .news form{display:flex;gap:.7rem;flex:1;min-width:300px;max-width:540px;background:none;border:0;padding:0;backdrop-filter:none}
+  .news input{background:#fff;border-color:var(--black);color:var(--black)}
+  .news input::placeholder{color:#888}
+  .news .btn{border:0;background:var(--black);color:var(--yellow);white-space:nowrap}
+  .news .btn:hover{transform:translateY(-3px)}
+
+  /* ============ FOOTER ============ */
+  footer{background:var(--black);padding-top:5rem;border-top:1px solid var(--line)}
+  .foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.3fr;gap:2.5rem;padding-bottom:3.5rem}
+  .foot-brand p{color:var(--gray);margin-top:1.1rem;max-width:34ch;font-size:.94rem}
+  .foot-social{display:flex;gap:.7rem;margin-top:1.4rem}
+  .foot-social a{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:.3s}
+  .foot-social a:hover{background:var(--yellow);transform:translateY(-4px)}
+  .foot-social svg{width:16px;height:16px;fill:var(--yellow);transition:.3s}
+  .foot-social a:hover svg{fill:var(--black)}
+  footer h4{font-family:var(--font-head);color:var(--white);font-size:1rem;letter-spacing:.14em;margin-bottom:1.2rem;position:relative;padding-bottom:.7rem}
+  footer h4::after{content:"";position:absolute;left:0;bottom:0;width:30px;height:3px;background:var(--yellow)}
+  footer ul{list-style:none;display:grid;gap:.6rem}
+  footer ul a{color:var(--gray);font-size:.93rem;transition:.2s}
   footer ul a:hover{color:var(--yellow);padding-left:5px}
-  .foot-contact li{display:flex;gap:.7rem;align-items:flex-start}
+  .foot-contact li{display:flex;gap:.7rem;align-items:flex-start;color:var(--gray);font-size:.93rem}
   .foot-contact svg{width:16px;height:16px;fill:var(--yellow);flex:none;margin-top:.3rem}
-  .foot-bottom{
-    background:#000;padding:1.1rem 0;text-align:center;font-size:.85rem;color:#888;
-    border-top:1px solid #2A2A2A;
-  }
+  .foot-contact a:hover{color:var(--yellow)}
+  .foot-bottom{border-top:1px solid var(--line);padding:1.3rem 0;text-align:center;font-size:.82rem;color:#6E6E70}
   .foot-bottom b{color:var(--yellow);font-weight:600}
 
-  /* ---------- WhatsApp float ---------- */
-#waFloat{
-  position:fixed;right:22px;bottom:80px;z-index:70;width:54px;height:54px;
-  border-radius:50%;background:#25D366;display:grid;place-items:center;
-  box-shadow:0 8px 24px rgba(37,211,102,.45);transition:.3s;
-}
-#waFloat:hover{transform:scale(1.1) translateY(-3px);box-shadow:0 12px 30px rgba(37,211,102,.6)}
-#waFloat svg{width:28px;height:28px;fill:#fff}
-#waFloat::before{
-  content:"";position:absolute;inset:0;border-radius:50%;
-  border:3px solid #25D366;animation:pulse 2s infinite;
-}
-@keyframes pulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.55);opacity:0}}
-
-/* ---------- Modal política ---------- */
-.modal{
-  position:fixed;inset:0;z-index:100;display:none;
-  align-items:center;justify-content:center;padding:1.25rem;
-  background:rgba(0,0,0,.72);backdrop-filter:blur(4px);
-}
-.modal.open{display:flex}
-.modal-card{
-  background:#fff;border-radius:var(--radius);max-width:640px;width:100%;
-  max-height:85vh;overflow:auto;padding:2rem;position:relative;
-  box-shadow:var(--shadow-lg);animation:pop .3s ease;
-}
-@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
-.modal-card h3{color:var(--ink);font-size:1.3rem;font-weight:800;text-transform:uppercase;padding-right:2rem}
-.modal-card h4{color:var(--ink);margin-top:1.2rem;font-size:1rem}
-.modal-card p,.modal-card li{font-size:.93rem;color:var(--gray-soft)}
-.modal-card ul{padding-left:1.1rem;margin-top:.4rem}
-.modal-close{
-  position:absolute;top:.9rem;right:.9rem;width:34px;height:34px;border:0;
-  border-radius:50%;background:var(--bg-soft);cursor:pointer;font-size:1.1rem;color:var(--ink);
-}
-.modal-close:hover{background:var(--yellow)}
-
-/* ---------- Back to top ---------- */
-  #toTop{
-    position:fixed;right:22px;bottom:22px;z-index:70;width:46px;height:46px;
-    border:0;border-radius:50%;background:var(--yellow);color:var(--ink);
-    font-size:1.2rem;cursor:pointer;box-shadow:var(--shadow-lg);
-    opacity:0;visibility:hidden;transform:translateY(12px);transition:.3s;
+  /* ============ FLOATING ============ */
+  .float-btns{position:fixed;right:20px;bottom:22px;z-index:110;display:grid;gap:.8rem}
+  .fab{
+    width:54px;height:54px;border-radius:50%;display:grid;place-items:center;
+    box-shadow:0 10px 26px rgba(0,0,0,.45);transition:.3s;position:relative;border:0;cursor:pointer;
   }
+  .fab:hover{transform:translateY(-5px) scale(1.06)}
+  .fab svg{width:26px;height:26px}
+  #waFab{background:#25D366}
+  #waFab svg{fill:#fff}
+  #waFab::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #25D366;animation:pulse 2s infinite}
+  @keyframes pulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.55);opacity:0}}
+  #toTop{background:var(--yellow);font-size:1.15rem;color:var(--black);opacity:0;visibility:hidden;transform:translateY(12px)}
   #toTop.show{opacity:1;visibility:visible;transform:none}
 
-  /* ---------- Reveal animation ---------- */
-  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+  /* ============ MODAL POLÍTICA ============ */
+  .modal{position:fixed;inset:0;z-index:170;display:none;align-items:center;justify-content:center;padding:1.25rem;background:rgba(0,0,0,.8);backdrop-filter:blur(5px)}
+  .modal.open{display:flex}
+  .modal-card{background:var(--black-2);border:1px solid var(--line);max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:2.2rem;border-radius:20px;position:relative;animation:pop .3s}
+  @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+  .modal-card h3{color:var(--yellow);font-size:1.6rem;margin-bottom:.6rem}
+  .modal-card h4{color:var(--white);margin-top:1.2rem;font-size:1rem}
+  .modal-card p,.modal-card li{color:var(--gray);font-size:.93rem}
+  .modal-card ul{padding-left:1.1rem;margin-top:.4rem;display:grid;gap:.3rem}
+  .modal-card a.inline{color:var(--yellow);font-weight:700}
+  .modal-close{position:absolute;top:.9rem;right:.9rem;width:36px;height:36px;border:0;border-radius:50%;background:var(--black-3);color:var(--white);cursor:pointer;font-size:1rem;transition:.2s}
+  .modal-close:hover{background:var(--yellow);color:var(--black)}
+
+  /* ============ REVEAL ============ */
+  .reveal{opacity:0;transform:translateY(36px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
   .reveal.in{opacity:1;transform:none}
 
-  /* ---------- Responsive ---------- */
-  @media(max-width:960px){
-    .why,.cta .container{grid-template-columns:1fr}
+  /* ============ RESPONSIVE ============ */
+  @media(max-width:1000px){
+    .about-grid,.cta .container{grid-template-columns:1fr}
+    .proj,.proj.big{grid-column:span 6}
+    .proj.tall{grid-row:span 1;min-height:280px}
     .foot-grid{grid-template-columns:1fr 1fr}
   }
   @media(max-width:820px){
     .burger{display:block}
     nav{
-      position:absolute;top:100%;left:0;width:100%;
-      background:var(--yellow);box-shadow:0 14px 24px rgba(0,0,0,.15);
-      max-height:0;overflow:hidden;transition:max-height .4s ease;
+      position:fixed;inset:0;background:rgba(11,11,12,.97);display:grid;place-items:center;
+      opacity:0;visibility:hidden;transition:.4s;z-index:150;
     }
-    nav.open{max-height:520px}
-    nav ul{flex-direction:column;align-items:stretch;padding:.6rem 1.25rem 1.2rem;gap:.15rem}
-    nav a{padding:.85rem 1rem}
+    nav.open{opacity:1;visibility:visible}
+    nav ul{flex-direction:column;gap:1rem;text-align:center}
+    nav a{font-size:1.6rem;font-family:var(--font-head);color:var(--white);letter-spacing:.06em}
+    nav a::after{display:none}
     .topbar .container{justify-content:center;text-align:center}
     .topbar-item.address{display:none}
+    .hero-scroll{display:none}
+    .svc-row{grid-template-columns:44px 1fr auto;gap:.9rem}
+    .svc-detail-inner{grid-template-columns:1fr}
+    .marquee span{font-size:1.15rem}
   }
-  @media(max-width:560px){
-    section{padding:3.5rem 0}
+  @media(max-width:600px){
+    section{padding:4.5rem 0}
+    .proj,.proj.big,.proj.tall{grid-column:span 12;min-height:240px}
     .row{grid-template-columns:1fr}
     .foot-grid{grid-template-columns:1fr}
-    .hero-actions .btn{width:100%;justify-content:center}
+    .hero .container{padding-top:4rem}
+    .btn{width:100%;justify-content:center}
+    .news form{flex-direction:column}
   }
 </style>
 </head>
-<body>
+<body class="locked">
 
-<!-- ============ TOP BAR ============ -->
+<!-- PRELOADER -->
+<div id="loader">
+  <div style="text-align:center">
+    <div class="load-logo"><span>ssl</span><span>colombia</span></div>
+    <div class="load-bar"><i></i></div>
+  </div>
+</div>
+
+<div class="cursor"></div>
+<div class="cursor-dot"></div>
+<div id="progress"></div>
+
+<!-- TOP BAR -->
 <div class="topbar">
   <div class="container">
     <div class="topbar-item address">
       <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-      <span><strong>Dirección oficina prototipo:</strong> Calle 73 # 20 - 22 Of. 302</span>
+      <a href="https://www.google.com/maps/search/?api=1&query=Calle+73+%23+20-22+Oficina+302,+Bogot%C3%A1,+Colombia" target="_blank" rel="noopener">Calle 73 # 20-22 Of. 302 — Bogotá</a>
     </div>
     <div class="topbar-item">
       <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.36 11.36 0 0 0 3.57.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>
-      <span><strong>Teléfonos:</strong>
-        <a href="tel:+576015251754">(601) 525 1754</a> ·
-        <a href="https://wa.me/573165334033?text=Hola%20SSL%20Colombia,%20necesito%20informaci%C3%B3n%20sobre%20sus%20servicios" target="_blank" rel="noopener">316 533 4033</a> ·
-        <a href="https://wa.me/573223898487?text=Hola%20SSL%20Colombia,%20necesito%20informaci%C3%B3n%20sobre%20sus%20servicios" target="_blank" rel="noopener">322 389 8487</a>
-      </span>
+      <span><a href="tel:+576015251754">(601) 525 1754</a> ·
+      <a href="https://wa.me/573165334033?text=Hola%20SSL%20Colombia,%20necesito%20informaci%C3%B3n" target="_blank" rel="noopener">316 533 4033</a> ·
+      <a href="https://wa.me/573223898487?text=Hola%20SSL%20Colombia,%20necesito%20informaci%C3%B3n" target="_blank" rel="noopener">322 389 8487</a></span>
     </div>
     <div class="topbar-item">
       <svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
-      <a href="mailto:info@sslcolombia.com"><strong>Contacto:</strong> info@sslcolombia.com</a>
+      <a href="mailto:info@sslcolombia.com">info@sslcolombia.com</a>
     </div>
     <div class="socials">
       <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.55-1.5H17V3.6c-.3 0-1.3-.13-2.45-.13-2.43 0-4.1 1.48-4.1 4.2v2.23H7.7V13h2.75v8h3.05z"/></svg></a>
-      <a href="#" aria-label="Twitter"><svg viewBox="0 0 24 24"><path d="M22 5.9c-.7.3-1.5.5-2.4.6a4.1 4.1 0 0 0 1.8-2.3c-.8.5-1.7.8-2.6 1a4.1 4.1 0 0 0-7 3.7A11.6 11.6 0 0 1 3.4 4.6a4.1 4.1 0 0 0 1.3 5.5c-.7 0-1.3-.2-1.9-.5a4.1 4.1 0 0 0 3.3 4 4.2 4.2 0 0 1-1.9.1 4.1 4.1 0 0 0 3.8 2.9A8.3 8.3 0 0 1 2 18.4a11.6 11.6 0 0 0 6.3 1.8c7.5 0 11.7-6.3 11.7-11.7v-.5c.8-.6 1.5-1.3 2-2.1z"/></svg></a>
       <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.85.07 1.17.05 1.8.25 2.23.42.56.22.96.48 1.38.9.42.42.68.82.9 1.38.17.42.37 1.06.42 2.23.06 1.25.07 1.62.07 4.8s0 3.55-.07 4.8c-.05 1.17-.25 1.8-.42 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.17-1.06.37-2.23.42-1.25.06-1.62.07-4.85.07s-3.6 0-4.85-.07c-1.17-.05-1.8-.25-2.23-.42a3.8 3.8 0 0 1-1.38-.9 3.8 3.8 0 0 1-.9-1.38c-.17-.42-.37-1.06-.42-2.23C2.21 15.55 2.2 15.18 2.2 12s0-3.55.07-4.8c.05-1.17.25-1.8.42-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.17 1.06-.37 2.23-.42C8.45 2.21 8.82 2.2 12 2.2zm0 3.63A6.17 6.17 0 1 0 18.17 12 6.17 6.17 0 0 0 12 5.83zm0 10.17A4 4 0 1 1 16 12a4 4 0 0 1-4 4zm6.4-10.4a1.44 1.44 0 1 0 1.44 1.44 1.44 1.44 0 0 0-1.44-1.44z"/></svg></a>
       <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M6.94 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM3.2 8.5h3.5V21H3.2V8.5zm5.9 0h3.35v1.7h.05a3.68 3.68 0 0 1 3.3-1.82c3.53 0 4.18 2.32 4.18 5.34V21h-3.5v-5.4c0-1.29-.02-2.95-1.8-2.95s-2.08 1.4-2.08 2.85V21H9.1V8.5z"/></svg></a>
     </div>
   </div>
 </div>
 
-<!-- ============ HEADER ============ -->
+<!-- HEADER -->
 <header id="header">
   <div class="container nav">
     <a href="#home" class="logo">
@@ -400,226 +492,408 @@
     <nav id="menu">
       <ul>
         <li><a href="#home" class="active">Home</a></li>
-        <li><a href="#empresa">Empresa</a></li>
         <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#empresa">Empresa</a></li>
         <li><a href="#proyectos">Proyectos</a></li>
         <li><a href="#clientes">Clientes</a></li>
-        <li><a href="#contacto">Trabaja con nosotros</a></li>
+        <li><a href="#contacto">Contacto</a></li>
       </ul>
     </nav>
   </div>
 </header>
 
-<!-- ============ HERO ============ -->
+<!-- HERO -->
 <section class="hero" id="home" style="padding:0">
+  <div class="hero-grid"></div>
   <div class="container">
-    <span class="hero-badge">◆ Promovemos</span>
-    <h1>Soluciones <em>Integrales</em> en infraestructura</h1>
-    <p>Servicios de facility services para empresas, edificios e industria en Bogotá y Colombia. Personal certificado, procesos especializados y cumplimiento garantizado.</p>
+    <span class="hero-tag">Promovemos soluciones</span>
+    <h1>
+      <span class="line"><i>Soluciones</i></span>
+      <span class="line"><i><em>Integrales</em></i></span>
+      <span class="line"><i>en infraestructura</i></span>
+    </h1>
+    <p>Somos <strong>SSL Colombia Facility Services</strong>: mantenimiento, operación y suministros para empresas, edificios e industria en Bogotá. Un solo aliado, cero complicaciones.</p>
     <div class="hero-actions">
-      <a href="#servicios" class="btn btn-primary">Ver servicios →</a>
-      <a href="#contacto" class="btn btn-ghost">Solicitar cotización</a>
+      <a href="#contacto" class="btn btn-y" data-cursor>Cotiza gratis →</a>
+      <a href="#servicios" class="btn btn-o" data-cursor>Ver servicios</a>
     </div>
   </div>
+  <div class="hero-scroll">scroll</div>
 </section>
 
-<div class="hero-stats">
-  <div class="container">
-    <div class="stat"><b>+12</b><span>Años de experiencia</span></div>
-    <div class="stat"><b>+80</b><span>Clientes satisfechos</span></div>
-    <div class="stat"><b>+450</b><span>Proyectos ejecutados</span></div>
-    <div class="stat"><b>24/7</b><span>Atención y soporte</span></div>
+<!-- MARQUEE -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="marq">
+    <span>Mantenimiento locativo</span><span>Fachadas</span><span>Contra incendios</span><span>Aire acondicionado</span><span>Control de plagas</span><span>Señalización</span><span>Mobiliario</span><span>Suministros</span>
   </div>
 </div>
 
-<!-- ============ SERVICIOS ============ -->
+<!-- SERVICIOS -->
 <section id="servicios">
   <div class="container">
-    <div class="section-head reveal">
-      <span class="kicker">Lo que hacemos</span>
-      <h2>Nuestros Servicios</h2>
-      <p>Una sola empresa para todos tus requerimientos de mantenimiento, operación y suministros.</p>
+    <div class="sec-head reveal">
+      <div>
+        <span class="kicker">Lo que hacemos</span>
+        <h2>Nuestros <span>servicios</span></h2>
+      </div>
+      <p>Ocho líneas de servicio especializadas. Haz clic en cada una para ver detalles.</p>
     </div>
-    <div class="grid-services">
-      <article class="service reveal">
-        <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></div>
+
+    <div class="svc-list" id="svcList">
+      <div class="svc-row" data-cursor>
+        <span class="num">01</span>
         <h3>Mantenimientos locativos y de obra civil</h3>
-        <p>Reparación, adecuación y mantenimiento preventivo y correctivo de instalaciones.</p>
-        <span class="more">Saber más →</span>
-      </article>
-      <article class="service reveal">
-        <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17M15 9h4a1 1 0 0 1 1 1v11M7 7h4M7 11h4M7 15h4M3 21h18"/></svg></div>
+        <span class="plus">+</span>
+      </div>
+      <div class="svc-detail">
+        <div class="svc-detail-inner">
+          <img src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=80" alt="Obra civil">
+          <div>
+            <p>Replicamos, adecuamos y mantenemos tus instalaciones con equipos propios y personal certificado, en preventivo y correctivo.</p>
+            <ul>
+              <li>Adecuación de oficinas y sedes</li>
+              <li>Reparación de estructuras y acabados</li>
+              <li>Mantenimiento preventivo programado</li>
+              <li>Atención de emergencias 24/7</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="svc-row" data-cursor>
+        <span class="num">02</span>
         <h3>Limpieza y mantenimiento de fachadas</h3>
-        <p>Limpieza con cuerda, andamios y plataformas para edificios de cualquier altura.</p>
-        <span class="more">Saber más →</span>
-      </article>
-      <article class="service reveal">
-        <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3s4 4 4 8a4 4 0 0 1-8 0c0-2 2-3 2-3s-1 3 1 4.5C10.5 14 12 12 12 3zM7 21h10M9 18h6"/></svg></div>
+        <span class="plus">+</span>
+      </div>
+      <div class="svc-detail">
+        <div class="svc-detail-inner">
+          <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=900&q=80" alt="Fachadas">
+          <div>
+            <p>Limpieza vertical de edificios con cuerda, andamios y plataformas, cumpliendo normativa de trabajo en altura.</p>
+            <ul>
+              <li>Cristales y vidrios de gran altura</li>
+              <li>Limpieza de estructuras metálicas</li>
+              <li>Mantenimiento de sellados y juntas</li>
+              <li>Personal con certificación en altura</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="svc-row" data-cursor>
+        <span class="num">03</span>
         <h3>Sistemas contra incendios</h3>
-        <p>Suministro, instalación, certificación y mantenimiento de sistemas de protección.</p>
-        <span class="more">Saber más →</span>
-      </article>
-      <article class="service reveal">
-        <div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M12 5v2M12 17v2M5 12h2M17 12h2"/></svg></div>
-        <h3>Aires acondicionados</h3>
-        <p>Suministro, instalación y mantenimiento de equiposSplit, VRF y chiller.</p>
-        <span class="more">Saber más →</span>
-      </article>
-      <article class="service reveal">
-        <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 1 8 8 6 6 0 0 1-6 6H8a6 6 0 0 1-6-6 8 8 0 0 1 8-8zM10 10l4 4M14 10l-4 4M7 20h10"/></svg></div>
+        <span class="plus">+</span>
+      </div>
+      <div class="svc-detail">
+        <div class="svc-detail-inner">
+          <img src="https://images.unsplash.com/photo-1582550945154-66ea8fff25e1?auto=format&fit=crop&w=900&q=80" alt="Contra incendios">
+          <div>
+            <p>Suministro, instalación, certificación y mantenimiento de equipos y sistemas de detección y extinción.</p>
+            <ul>
+              <li>Extintores y barriles presurizados</li>
+              <li>Sistemas de detección y alarma</li>
+              <li>Redes de hidrantes y rociadores</li>
+              <li>Planes de emergencia y capacitación</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="svc-row" data-cursor>
+        <span class="num">04</span>
+        <h3>Aires acondicionados (HVAC)</h3>
+        <span class="plus">+</span>
+      </div>
+      <div class="svc-detail">
+        <div class="svc-detail-inner">
+          <img src="https://images.unsplash.com/photo-1631545806609-24d4b5b0b48e?auto=format&fit=crop&w=900&q=80" alt="Aire acondicionado">
+          <div>
+            <p>Suministro, instalación y mantenimiento de equipos Split, VRF y chiller con respuesta rápida.</p>
+            <ul>
+              <li>Instalación y desinstalación</li>
+              <li>Mantenimiento preventivo y correctivo</li>
+              <li>Carga de refrigerante y limpieza</li>
+              <li>Soporte para climatización industrial</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="svc-row" data-cursor>
+        <span class="num">05</span>
         <h3>Manejo integrado de plagas</h3>
-        <p>Fumigación y desinfección con protocolos salud-ambientales certificados.</p>
-        <span class="more">Saber más →</span>
-      </article>
-      <article class="service reveal">
-        <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V9l6-5 6 5v11M9 20v-5h6v5"/><path d="M9 11h.01M15 11h.01"/></svg></div>
+        <span class="plus">+</span>
+      </div>
+      <div class="svc-detail">
+        <div class="svc-detail-inner">
+          <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=900&q=80" alt="Control de plagas">
+          <div>
+            <p>Fumigación y desinfección con protocolos salud-ambientales y productos autorizados por el INVIMA.</p>
+            <ul>
+              <li>Diagnóstico e informes técnicos</li>
+              <li>Control de roedores e insectos</li>
+              <li>Desinfección de áreas sensibles</li>
+              <li>Programas mensuales con garantía</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="svc-row" data-cursor>
+        <span class="num">06</span>
         <h3>Señalización y recubrimiento acrílico</h3>
-        <p>Demarcación de zonas, señalización de seguridad y pisos industriales.</p>
-        <span class="more">Saber más →</span>
-      </article>
-      <article class="service reveal">
-        <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 18v-6a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v6M4 14h16M7 18v2M17 18v2M9 8V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v3"/></svg></div>
+        <span class="plus">+</span>
+      </div>
+      <div class="svc-detail">
+        <div class="svc-detail-inner">
+          <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80" alt="Señalización">
+          <div>
+            <p>Demarcación de zonas, señalización de seguridad y pisos industriales con acabado profesional.</p>
+            <ul>
+              <li>Demarcación de pisos y zonas</li>
+              <li>Señalización de seguridad y normativa</li>
+              <li>Recubrimientos acrílicos e epóxicos</li>
+              <li>Rotulación de ambientes</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="svc-row" data-cursor>
+        <span class="num">07</span>
         <h3>Mobiliario de oficina</h3>
-        <p>Suministro e instalación de mobiliario ergonómico corporativo.</p>
-        <span class="more">Saber más →</span>
-      </article>
-      <article class="service reveal">
-        <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/></svg></div>
+        <span class="plus">+</span>
+      </div>
+      <div class="svc-detail">
+        <div class="svc-detail-inner">
+          <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80" alt="Mobiliario">
+          <div>
+            <p>Suministro e instalación de mobiliario ergonómico corporativo para oficinas, salas y auditorios.</p>
+            <ul>
+              <li>Estaciones de trabajo y escritorios</li>
+              <li>Salas de reunión y auditorios</li>
+              <li>Equipamiento ergonómico</li>
+              <li>Proyectos de distribución de espacios</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="svc-row" data-cursor>
+        <span class="num">08</span>
         <h3>Suministros corporativos</h3>
-        <p>Papelería, insumos y productos de aseo con despacho programado.</p>
-        <span class="more">Saber más →</span>
-      </article>
+        <span class="plus">+</span>
+      </div>
+      <div class="svc-detail">
+        <div class="svc-detail-inner">
+          <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80" alt="Suministros">
+          <div>
+            <p>Papelería, insumos y productos de aseo con despacho programado y control de inventario.</p>
+            <ul>
+              <li>Papelería y artículos de oficina</li>
+              <li>Insumos de aseo e higiene</li>
+              <li>Suministros de cocina y cafetería</li>
+              <li>Entrega programada con inventario</li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ============ EMPRESA / POR QUÉ NOSOTROS ============ -->
-<section class="section-alt" id="empresa">
-  <div class="container why">
-    <div class="why-media reveal">
-      <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1200&q=80" alt="Equipo técnico SSL Colombia en trabajo de campo">
-      <div class="badge"><b>100%</b>procesos<br>certificados</div>
+<!-- EMPRESA -->
+<section class="about" id="empresa">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-media reveal">
+        <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1200&q=80" alt="Equipo SSL Colombia">
+        <div class="frame"></div>
+        <div class="about-badge"><b>+12</b><span>años de experiencia</span></div>
+      </div>
+      <div class="reveal">
+        <span class="kicker">Quiénes somos</span>
+        <h2>Empresa con <span>propósito</span></h2>
+        <p>Nuestros servicios se prestan bajo procesos especializados y procedimientos que garantizan cada trabajo, con personal capacitado, supervisión permanente y cumplimiento normativo.</p>
+        <ul class="about-list">
+          <li><i>1</i><span><b>Misión</b><small>Brindar soluciones integrales en servicios de infraestructura con calidad, seguridad y cumplimiento.</small></span></li>
+          <li><i>2</i><span><b>Visión</b><small>Ser líderes en facility services en Colombia, reconocidos por la excelencia operativa.</small></span></li>
+          <li><i>3</i><span><b>Valores</b><small>Integridad, responsabilidad, seguridad, innovación y orientación al cliente.</small></span></li>
+        </ul>
+        <a href="#contacto" class="btn btn-y" style="margin-top:2rem" data-cursor>Trabaja con nosotros</a>
+      </div>
     </div>
-    <div class="reveal">
-      <span class="kicker" style="color:var(--gray-soft);font-weight:700;letter-spacing:.28em;text-transform:uppercase;font-size:.78rem">Quiénes somos</span>
-      <h2 style="font-size:clamp(1.7rem,4vw,2.5rem);font-weight:800;color:var(--ink);text-transform:uppercase;margin-top:.6rem;line-height:1.15">Empresa, Misión<br>y Valores</h2>
-      <p style="margin-top:1rem">Nuestros servicios se prestan bajo procesos especializados y procedimientos que permiten garantizar nuestro trabajo, con personal capacitado y supervisión permanente.</p>
-      <ul class="why-list">
-        <li>
-          <span class="check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>
-          <span><b>Misión</b><span>Brindar soluciones integrales en servicios de infraestructura con calidad, seguridad y cumplimiento.</span></span>
-        </li>
-        <li>
-          <span class="check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>
-          <span><b>Visión</b><span>Ser líderes en facility services en Colombia, reconocidos por la excelencia operativa.</span></span>
-        </li>
-        <li>
-          <span class="check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>
-          <span><b>Nuestros valores</b><span>Integridad, responsabilidad, seguridad, innovación y orientación al cliente.</span></span>
-        </li>
-      </ul>
-      <a href="#contacto" class="btn btn-primary" style="margin-top:1.8rem">Trabaja con nosotros</a>
+
+    <div class="stats reveal">
+      <div class="stat"><b class="count" data-to="12">0</b><span>Años de experiencia</span></div>
+      <div class="stat"><b class="count" data-to="80" data-suf="+">0</b><span>Clientes activos</span></div>
+      <div class="stat"><b class="count" data-to="450" data-suf="+">0</b><span>Proyectos ejecutados</span></div>
+      <div class="stat"><b class="count" data-to="24" data-suf="/7">0</b><span>Atención y soporte</span></div>
     </div>
   </div>
 </section>
 
-<!-- ============ PROYECTOS ============ -->
+<!-- PROYECTOS -->
 <section id="proyectos">
   <div class="container">
-    <div class="section-head reveal">
-      <span class="kicker">Portafolio</span>
-      <h2>Últimos Proyectos</h2>
-      <p>Algunos de los trabajos ejecutados por nuestro equipo especializado.</p>
+    <div class="sec-head reveal">
+      <div>
+        <span class="kicker">Portafolio</span>
+        <h2>Últimos <span>proyectos</span></h2>
+      </div>
+      <p>Trabajos reales ejecutados por nuestro equipo especializado. Haz clic para ampliar.</p>
     </div>
-    <div class="projects-grid">
-      <article class="project reveal">
-        <img src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=80" alt="Mantenimiento locativo">
-        <div class="overlay"><span class="tag">Obra civil</span><h3>Mantenimiento locativo</h3><p>Adecuaciones y reparación de instalaciones en oficinas corporativas.</p></div>
+    <div class="proj-grid">
+      <article class="proj big reveal" data-cursor>
+        <img src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1200&q=80" alt="Mantenimiento locativo">
+        <span class="zoom">⤢</span>
+        <div class="meta"><span class="tag">Obra civil</span><h3>Mantenimiento locativo</h3><p>Adecuaciones y reparación de instalaciones en oficinas corporativas.</p></div>
       </article>
-      <article class="project reveal">
-        <img src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=900&q=80" alt="Trabajo en soldadura">
-        <div class="overlay"><span class="tag">Infraestructura</span><h3>Fabricación y soldadura</h3><p>Estructuras metálicas y reparaciones especiales en sitio.</p></div>
+      <article class="proj big reveal" data-cursor>
+        <img src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=1200&q=80" alt="Soldadura">
+        <span class="zoom">⤢</span>
+        <div class="meta"><span class="tag">Infraestructura</span><h3>Fabricación y soldadura</h3><p>Estructuras metálicas y reparaciones especiales en sitio.</p></div>
       </article>
-      <article class="project reveal">
-        <img src="https://images.unsplash.com/photo-1631545806609-24d4b5b0b48e?auto=format&fit=crop&w=900&q=80" alt="Mantenimiento aire acondicionado">
-        <div class="overlay"><span class="tag">HVAC</span><h3>Mantenimiento de A/C</h3><p>Instalación y mantenimiento preventivo de equipos en azoteas.</p></div>
+      <article class="proj reveal" data-cursor>
+        <img src="https://images.unsplash.com/photo-1631545806609-24d4b5b0b48e?auto=format&fit=crop&w=900&q=80" alt="HVAC">
+        <span class="zoom">⤢</span>
+        <div class="meta"><span class="tag">HVAC</span><h3>Mantenimiento de A/C</h3><p>Equipos en azoteas con mantenimiento preventivo.</p></div>
       </article>
-      <article class="project reveal">
-        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=80" alt="Limpieza industrial">
-        <div class="overlay"><span class="tag">Limpieza</span><h3>Limpieza técnica</h3><p>Descontaminación y limpieza de áreas técnicas y industriales.</p></div>
+      <article class="proj reveal" data-cursor>
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=80" alt="Limpieza técnica">
+        <span class="zoom">⤢</span>
+        <div class="meta"><span class="tag">Limpieza</span><h3>Limpieza técnica</h3><p>Descontaminación de áreas técnicas e industriales.</p></div>
       </article>
-      <article class="project reveal">
-        <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=900&q=80" alt="Trabajo en altura">
-        <div class="overlay"><span class="tag">Fachadas</span><h3>Trabajo en altura</h3><p>Limpieza y mantenimiento de fachadas con sistemas de seguridad.</p></div>
+      <article class="proj reveal" data-cursor>
+        <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=900&q=80" alt="Fachadas">
+        <span class="zoom">⤢</span>
+        <div class="meta"><span class="tag">Fachadas</span><h3>Trabajo en altura</h3><p>Limpieza de fachadas con sistemas de seguridad.</p></div>
       </article>
-      <article class="project reveal">
-        <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80" alt="Suministro de mobiliario">
-        <div class="overlay"><span class="tag">Suministros</span><h3>Mobiliario corporativo</h3><p>Dotación integral de sedes administrativas y salas de reunión.</p></div>
+      <article class="proj big reveal" data-cursor>
+        <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80" alt="Mobiliario">
+        <span class="zoom">⤢</span>
+        <div class="meta"><span class="tag">Suministros</span><h3>Mobiliario corporativo</h3><p>Dotación integral de sedes administrativas.</p></div>
       </article>
     </div>
   </div>
 </section>
 
-<!-- ============ CLIENTES ============ -->
-<section class="section-alt" id="clientes">
+<!-- TESTIMONIOS -->
+<section class="testi">
   <div class="container">
-    <div class="section-head reveal">
-      <span class="kicker">Confían en nosotros</span>
-      <h2>Nuestros Clientes</h2>
+    <span class="kicker">Lo que dicen</span>
+    <h2 style="margin-bottom:2.5rem">Clientes que confían</h2>
+    <div class="testi-wrap" id="testiWrap">
+      <div class="slide on">
+        <q>SSL Colombia asumió el mantenimiento total de nuestra sede y el cambio fue inmediato: equipos funcionando, áreas impecables y reportes claros cada mes.</q>
+        <div class="who">
+          <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=80" alt="Cliente">
+          <div><b>Carlos Mendoza</b><span>Gerente Administrativo — Edificio Corporativo</span></div>
+        </div>
+      </div>
+      <div class="slide">
+        <q>Contratamos la limpieza de fachadas y los sistemas contra incendios. Profesionales, puntuales y con protocolos de seguridad impecables.</q>
+        <div class="who">
+          <img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=200&q=80" alt="Cliente">
+          <div><b>Laura Gómez</b><span>Jefe de Sucursal — Sector Financiero</span></div>
+        </div>
+      </div>
+      <div class="slide">
+        <q>Llevan años con el aire acondicionado de todas nuestras sedes. El servicio de emergencia responde siempre el mismo día. Totalmente recomendados.</q>
+        <div class="who">
+          <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&q=80" alt="Cliente">
+          <div><b>Andrés Ramírez</b><span>Coordinador de Plantas — Industrial</span></div>
+        </div>
+      </div>
     </div>
-    <div class="clients-track">
-      <div class="client reveal">Círculo de Suboficiales<br>de las Fuerzas Militares</div>
-      <div class="client reveal">CableNoticias<br><small>24 horas de información</small></div>
-      <div class="client reveal">CAA</div>
-      <div class="client reveal">Colegio Canapro</div>
-      <div class="client reveal">Edificios Corporativos</div>
-      <div class="client reveal">Sectores Industriales</div>
+    <div class="testi-nav">
+      <button id="tPrev" aria-label="Anterior">←</button>
+      <button id="tNext" aria-label="Siguiente">→</button>
+      <div class="dots" id="tDots"></div>
     </div>
   </div>
 </section>
 
-<!-- ============ CONTACTO ============ -->
+<!-- CLIENTES -->
+<section class="clients" id="clientes">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div>
+        <span class="kicker">Confían en nosotros</span>
+        <h2>Nuestros <span>clientes</span></h2>
+      </div>
+    </div>
+  </div>
+  <div class="clients-marquee">
+    <div class="clients-track" id="clTrack">
+      <div class="client-card">Círculo de Suboficiales</div>
+      <div class="client-card">CableNoticias</div>
+      <div class="client-card">CAA</div>
+      <div class="client-card">Colegio Canapro</div>
+      <div class="client-card">Edificios Corporativos</div>
+      <div class="client-card">Sector Industrial</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
 <section class="cta" id="contacto">
   <div class="container">
     <div class="reveal">
+      <span class="kicker">Hablemos</span>
       <h2>Solicita <span>más información</span></h2>
-      <p>Cuéntanos qué necesitas y uno de nuestros asesores te contactará en menos de 24 horas hábiles con una propuesta a la medida.</p>
-      <div class="contact-inline">
-        <a href="mailto:info@sslcolombia.com"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>info@sslcolombia.com</a>
-        <a href="tel:+573165334033"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.36 11.36 0 0 0 3.57.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>(601) 525 1754</a>
-        <a href="https://www.google.com/maps/search/?api=1&query=Calle+73+%23+20-22+Oficina+302,+Bogot%C3%A1,+Colombia" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Calle 73 # 20-22 Of. 302, Bogotá — ver en Google Maps</a>
+      <p>Contáctanos por el canal que prefieras: respondemos en menos de 24 horas hábiles con una propuesta a la medida.</p>
+      <div class="contact-cards">
+        <a class="c-card" href="https://wa.me/573165334033?text=Hola%20SSL%20Colombia,%20vengo%20de%20su%20sitio%20web%20y%20quiero%20una%20cotizaci%C3%B3n" target="_blank" rel="noopener" data-cursor>
+          <span class="ic"><svg viewBox="0 0 24 24"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.53.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.38-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.28-.2-.58-.35zM12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89a9.83 9.83 0 0 1 9.89 9.9c0 5.45-4.44 9.89-9.9 9.89zm8.42-18.31A11.82 11.82 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L.06 24l6.3-1.65a11.87 11.87 0 0 0 5.68 1.44h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.17-3.49-8.42z"/></svg></span>
+          <div><b>WhatsApp</b><span>316 533 4033 · 322 389 8487</span></div>
+        </a>
+        <a class="c-card" href="mailto:info@sslcolombia.com" data-cursor>
+          <span class="ic"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></span>
+          <div><b>Correo</b><span>info@sslcolombia.com</span></div>
+        </a>
+        <a class="c-card" href="tel:+576015251754" data-cursor>
+          <span class="ic"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.36 11.36 0 0 0 3.57.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg></span>
+          <div><b>Teléfonos</b><span>(601) 525 1754 · Llámanos</span></div>
+        </a>
+        <a class="c-card" href="https://www.google.com/maps/search/?api=1&query=Calle+73+%23+20-22+Oficina+302,+Bogot%C3%A1,+Colombia" target="_blank" rel="noopener" data-cursor>
+          <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span>
+          <div><b>Oficina</b><span>Calle 73 # 20-22 Of. 302 — ver mapa</span></div>
+        </a>
       </div>
     </div>
-    <form id="contactForm" class="reveal" novalidate>
-      <h3>Contáctanos</h3>
-      <div class="form-ok" id="formOk">¡Gracias! Tu mensaje fue enviado. Te contactaremos pronto.</div>
+
+    <form id="contactForm" novalidate>
+      <h3>Cotiza tu proyecto</h3>
+      <div class="form-ok" id="formOk">¡Gracias! Se abrió tu correo con el mensaje listo para enviar.</div>
       <div class="row">
         <input type="text" name="nombre" placeholder="Nombre" required>
         <input type="email" name="correo" placeholder="Correo" required>
       </div>
       <input type="tel" name="telefono" placeholder="Teléfono">
-      <textarea name="mensaje" placeholder="Mensaje" required></textarea>
-      <button type="submit" class="btn btn-primary">Enviar</button>
-      <p class="form-note">Al enviar aceptas nuestra Política de Manejo de Datos Personales.</p>
+      <textarea name="mensaje" placeholder="¿Qué necesitas? Cuéntanos..." required></textarea>
+      <button type="submit" class="btn btn-y" data-cursor>Enviar mensaje →</button>
+      <p class="form-note">Al enviar aceptas nuestra <a href="#" id="policyInline" style="color:var(--yellow);text-decoration:underline">Política de Datos Personales</a>.</p>
     </form>
   </div>
 </section>
 
-<!-- ============ NEWSLETTER ============ -->
-<section style="padding:2.5rem 0;background:var(--bg-soft)">
-  <div class="container" style="display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center;justify-content:space-between">
+<!-- NEWSLETTER -->
+<section class="news">
+  <div class="container">
     <div>
-      <strong style="color:var(--ink);font-size:1.1rem">Suscríbete a nuestra newsletter</strong>
-      <p style="font-size:.95rem;color:var(--gray-soft)">Recibe nuestras noticias y eventos.</p>
+      <h3>Suscríbete a la newsletter</h3>
+      <p>Recibe nuestras noticias y eventos.</p>
     </div>
-    <form id="newsForm" style="display:flex;gap:.7rem;flex:1;min-width:300px;max-width:520px;background:none;box-shadow:none;padding:0;grid-template-columns:none">
+    <form id="newsForm">
       <input type="email" placeholder="insertar correo aquí" required>
-      <button class="btn btn-primary" type="submit" style="padding:.9rem 1.6rem">Enviar</button>
+      <button class="btn" type="submit">Enviar</button>
     </form>
   </div>
 </section>
 
-<!-- ============ FOOTER ============ -->
+<!-- FOOTER -->
 <footer>
   <div class="container foot-grid">
     <div class="foot-brand">
@@ -627,13 +901,19 @@
         <span class="logo-mark">ssl</span>
         <span class="logo-text"><b>colombia</b><span>facility services</span></span>
       </div>
-      <p>Nuestros servicios se prestan bajo procesos especializados y procedimientos, que permiten garantizar nuestro trabajo.</p>
+      <p>Soluciones integrales en servicios de infraestructura, bajo procesos especializados que garantizan nuestro trabajo.</p>
+      <div class="foot-social">
+        <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.55-1.5H17V3.6c-.3 0-1.3-.13-2.45-.13-2.43 0-4.1 1.48-4.1 4.2v2.23H7.7V13h2.75v8h3.05z"/></svg></a>
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.85.07 1.17.05 1.8.25 2.23.42.56.22.96.48 1.38.9.42.42.68.82.9 1.38.17.42.37 1.06.42 2.23.06 1.25.07 1.62.07 4.8s0 3.55-.07 4.8c-.05 1.17-.25 1.8-.42 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.17-1.06.37-2.23.42-1.25.06-1.62.07-4.85.07s-3.6 0-4.85-.07c-1.17-.05-1.8-.25-2.23-.42a3.8 3.8 0 0 1-1.38-.9 3.8 3.8 0 0 1-.9-1.38c-.17-.42-.37-1.06-.42-2.23C2.21 15.55 2.2 15.18 2.2 12s0-3.55.07-4.8c.05-1.17.25-1.8.42-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.17 1.06-.37 2.23-.42C8.45 2.21 8.82 2.2 12 2.2zm0 3.63A6.17 6.17 0 1 0 18.17 12 6.17 6.17 0 0 0 12 5.83zm0 10.17A4 4 0 1 1 16 12a4 4 0 0 1-4 4zm6.4-10.4a1.44 1.44 0 1 0 1.44 1.44 1.44 1.44 0 0 0-1.44-1.44z"/></svg></a>
+        <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M6.94 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM3.2 8.5h3.5V21H3.2V8.5zm5.9 0h3.35v1.7h.05a3.68 3.68 0 0 1 3.3-1.82c3.53 0 4.18 2.32 4.18 5.34V21h-3.5v-5.4c0-1.29-.02-2.95-1.8-2.95s-2.08 1.4-2.08 2.85V21H9.1V8.5z"/></svg></a>
+        <a href="https://wa.me/573165334033" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.53.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.38-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.28-.2-.58-.35zM12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89a9.83 9.83 0 0 1 9.89 9.9c0 5.45-4.44 9.89-9.9 9.89z"/></svg></a>
+      </div>
     </div>
     <div>
-      <h4>Mapa de sitio</h4>
+      <h4>Empresa</h4>
       <ul>
         <li><a href="#empresa">Quiénes Somos</a></li>
-        <li><a href="#empresa">Qué Hacemos</a></li>
+        <li><a href="#servicios">Qué Hacemos</a></li>
         <li><a href="#proyectos">Cómo lo Hacemos</a></li>
         <li><a href="#empresa">Misión y Visión</a></li>
         <li><a href="#empresa">Nuestros Valores</a></li>
@@ -642,125 +922,234 @@
     <div>
       <h4>Servicios</h4>
       <ul>
-        <li><a href="#servicios">Suministro de Personal</a></li>
-        <li><a href="#servicios">Trabajos Especiales</a></li>
-        <li><a href="#servicios">Mantenimiento Técnico</a></li>
+        <li><a href="#servicios">Mantenimiento Locativo</a></li>
+        <li><a href="#servicios">Limpieza de Fachadas</a></li>
+        <li><a href="#servicios">Sistemas Contra Incendios</a></li>
+        <li><a href="#servicios">Aire Acondicionado</a></li>
         <li><a href="#servicios">Suministros Corporativos</a></li>
-        <li><a href="#servicios">Trabaja con Nosotros</a></li>
       </ul>
     </div>
     <div>
       <h4>Contacto</h4>
       <ul class="foot-contact">
         <li><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg><a href="mailto:info@sslcolombia.com">info@sslcolombia.com</a></li>
-        <li><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.36 11.36 0 0 0 3.57.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg><span><a href="tel:+576015251754">(601) 525 1754</a><br><a href="https://wa.me/573165334033?text=Hola%20SSL%20Colombia,%20necesito%20informaci%C3%B3n" target="_blank" rel="noopener">(57) 316 533 4033</a><br><a href="https://wa.me/573223898487?text=Hola%20SSL%20Colombia,%20necesito%20informaci%C3%B3n" target="_blank" rel="noopener">(57) 322 389 8487</a></span></li>
-        <li><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>Calle 73 # 20 - 22 Of. 302<br>Bogotá, Colombia</span></li>
+        <li><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.36 11.36 0 0 0 3.57.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg><span><a href="tel:+576015251754">(601) 525 1754</a><br><a href="https://wa.me/573165334033" target="_blank" rel="noopener">(57) 316 533 4033</a><br><a href="https://wa.me/573223898487" target="_blank" rel="noopener">(57) 322 389 8487</a></span></li>
+        <li><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><a href="https://www.google.com/maps/search/?api=1&query=Calle+73+%23+20-22+Oficina+302,+Bogot%C3%A1" target="_blank" rel="noopener">Calle 73 # 20-22 Of. 302<br>Bogotá, Colombia</a></li>
       </ul>
-      <a href="#" class="btn btn-primary" id="policyBtn" style="margin-top:1.4rem;font-size:.78rem;padding:.7rem 1rem">Política de datos personales</a>
+      <a href="#" class="btn btn-y" id="policyBtn" style="margin-top:1.4rem;font-size:.75rem;padding:.75rem 1.2rem">Política de datos</a>
     </div>
   </div>
   <div class="foot-bottom">
-    © 2026 <b>SSL COLOMBIA SAS</b> Facility Services. Todos los derechos reservados.
+    © 2026 <b>SSL COLOMBIA SAS</b> Facility Services — Todos los derechos reservados.
   </div>
 </footer>
 
-<a id="waFloat" href="https://wa.me/573165334033?text=Hola%20SSL%20Colombia,%20vengo%20de%20su%20sitio%20web%20y%20necesito%20informaci%C3%B3n%20sobre%20sus%20servicios" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
-  <svg viewBox="0 0 24 24"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.53.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.38-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.28-.2-.58-.35zM12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89a9.83 9.83 0 0 1 9.89 9.9c0 5.45-4.44 9.89-9.9 9.89zm8.42-18.31A11.82 11.82 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L.06 24l6.3-1.65a11.87 11.87 0 0 0 5.68 1.44h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.17-3.49-8.42z"/></svg>
-</a>
+<!-- FLOATING -->
+<div class="float-btns">
+  <a id="waFab" href="https://wa.me/573165334033?text=Hola%20SSL%20Colombia,%20vengo%20de%20su%20sitio%20web%20y%20necesito%20informaci%C3%B3n%20sobre%20sus%20servicios" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <svg viewBox="0 0 24 24"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.53.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.38-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.28-.2-.58-.35zM12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89a9.83 9.83 0 0 1 9.89 9.9c0 5.45-4.44 9.89-9.9 9.89zm8.42-18.31A11.82 11.82 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L.06 24l6.3-1.65a11.87 11.87 0 0 0 5.68 1.44h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.17-3.49-8.42z"/></svg>
+  </a>
+  <button id="toTop" class="fab" aria-label="Volver arriba">↑</button>
+</div>
 
-<!-- Modal Política de datos -->
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-btn" id="lbClose" aria-label="Cerrar">✕</button>
+  <button class="lb-btn" id="lbPrev" aria-label="Anterior">‹</button>
+  <img id="lbImg" src="" alt="Proyecto">
+  <button class="lb-btn" id="lbNext" aria-label="Siguiente">›</button>
+  <div class="cap" id="lbCap"></div>
+</div>
+
+<!-- MODAL POLÍTICA -->
 <div class="modal" id="policyModal">
   <div class="modal-card">
     <button class="modal-close" id="policyClose" aria-label="Cerrar">✕</button>
     <h3>Política de Manejo de Datos Personales</h3>
     <p>SSL COLOMBIA SAS, en cumplimiento de la Ley 1581 de 2012 y el Decreto 1377 de 2013, informa:</p>
     <h4>Finalidad del tratamiento</h4>
-    <p>Los datos personales recogidos a través de formularios de este sitio serán utilizados exclusivamente para responder consultas, cotizaciones y gestionar la relación comercial con nuestros clientes.</p>
+    <p>Los datos recogidos a través de formularios se usarán exclusivamente para responder consultas, cotizaciones y gestionar la relación comercial.</p>
     <h4>Derechos del titular</h4>
     <ul>
       <li>Conocer, actualizar y rectificar sus datos personales.</li>
-      <li>Solicir prueba de la autorización otorgada.</li>
+      <li>Solicitar prueba de la autorización otorgada.</li>
       <li>Ser informado sobre el uso de sus datos.</li>
       <li>Revocar la autorización y solicitar la supresión del dato.</li>
     </ul>
     <h4>Contacto</h4>
-    <p>Para ejercer sus derechos o consultar nuestra política completa, escriba a <a href="mailto:info@sslcolombia.com" style="color:#000;font-weight:700">info@sslcolombia.com</a> o llame al <a href="tel:+576015251754" style="color:#000;font-weight:700">(601) 525 1754</a>.</p>
-    <p style="margin-top:1.2rem"><a href="mailto:info@sslcolombia.com?subject=Solicitud%20de%20derechos%20ARCO%20-%20Datos%20personales" class="btn btn-primary" style="font-size:.85rem;padding:.7rem 1.2rem">Solicitar información por correo</a></p>
+    <p>Para ejercer sus derechos: <a class="inline" href="mailto:info@sslcolombia.com">info@sslcolombia.com</a> · <a class="inline" href="tel:+576015251754">(601) 525 1754</a></p>
+    <p style="margin-top:1.2rem"><a href="mailto:info@sslcolombia.com?subject=Solicitud%20de%20derechos%20ARCO%20-%20Datos%20personales" class="btn btn-y" style="font-size:.82rem;padding:.7rem 1.2rem">Solicitar información por correo</a></p>
   </div>
 </div>
 
-<button id="toTop" aria-label="Volver arriba">↑</button>
-
 <script>
-  // Menú móvil
-  const burger = document.getElementById('burger');
-  const menu = document.getElementById('menu');
-  burger.addEventListener('click', () => {
-    burger.classList.toggle('open');
-    menu.classList.toggle('open');
+  // ===== PRELOADER =====
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('done');
+      document.body.classList.remove('locked');
+    }, 900);
   });
-  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-    burger.classList.remove('open');
-    menu.classList.remove('open');
-  }));
+  setTimeout(() => { // fallback
+    document.getElementById('loader').classList.add('done');
+    document.body.classList.remove('locked');
+  }, 3500);
 
-  // Header sombra al hacer scroll
-  const header = document.getElementById('header');
-  const toTop = document.getElementById('toTop');
+  // ===== CURSOR =====
+  const cur = document.querySelector('.cursor'), dot = document.querySelector('.cursor-dot');
+  let cx=0,cy=0,tx=0,ty=0;
+  document.addEventListener('mousemove', e => {
+    tx=e.clientX; ty=e.clientY;
+    dot.style.transform=`translate(${tx-2.5}px,${ty-2.5}px)`;
+  });
+  (function loop(){
+    cx+=(tx-cx)*.16; cy+=(ty-cy)*.16;
+    cur.style.transform=`translate(${cx-18}px,${cy-18}px)`;
+    requestAnimationFrame(loop);
+  })();
+  document.querySelectorAll('a,button,[data-cursor],.svc-row').forEach(el => {
+    el.addEventListener('mouseenter', () => cur.classList.add('grow'));
+    el.addEventListener('mouseleave', () => cur.classList.remove('grow'));
+  });
+
+  // ===== PROGRESS + HEADER HIDE =====
+  const header = document.getElementById('header'), prog = document.getElementById('progress');
+  let lastY = 0;
   window.addEventListener('scroll', () => {
-    header.classList.toggle('scrolled', window.scrollY > 40);
-    toTop.classList.toggle('show', window.scrollY > 500);
+    const y = window.scrollY;
+    const h = document.documentElement.scrollHeight - innerHeight;
+    prog.style.width = (y/h*100) + '%';
+    header.classList.toggle('hide', y > 400 && y > lastY);
+    lastY = y;
+    document.getElementById('toTop').classList.toggle('show', y > 600);
   });
-  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-  // Sección activa en el menú
-  const sections = document.querySelectorAll('section[id]');
-  const navLinks = menu.querySelectorAll('a');
+  // ===== MENU =====
+  const burger = document.getElementById('burger'), menu = document.getElementById('menu');
+  burger.addEventListener('click', () => { burger.classList.toggle('open'); menu.classList.toggle('open'); });
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { burger.classList.remove('open'); menu.classList.remove('open'); }));
+
+  // ===== NAV ACTIVE =====
+  const secs = document.querySelectorAll('section[id]');
   window.addEventListener('scroll', () => {
-    let current = 'home';
-    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 140) current = s.id; });
-    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+    let cur = 'home';
+    secs.forEach(s => { if (scrollY >= s.offsetTop - 160) cur = s.id; });
+    menu.querySelectorAll('a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#'+cur));
   });
 
-  // Animaciones al aparecer
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { threshold: 0.12 });
+  // ===== MARQUEE duplicate =====
+  const marq = document.getElementById('marq');
+  marq.innerHTML += marq.innerHTML;
+  const cl = document.getElementById('clTrack');
+  cl.innerHTML += cl.innerHTML;
+
+  // ===== REVEAL =====
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12});
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-  // Formularios reales (abren el correo del usuario con todo precargado)
+  // ===== COUNTERS =====
+  const cio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target, to = +el.dataset.to, suf = el.dataset.suf || '';
+    let n = 0;
+    const step = () => {
+      n += Math.max(1, Math.ceil(to/60));
+      if (n >= to) { el.textContent = to + suf; return; }
+      el.textContent = n + suf;
+      requestAnimationFrame(step);
+    };
+    step(); cio.unobserve(el);
+  }), {threshold:.5});
+  document.querySelectorAll('.count').forEach(el => cio.observe(el));
+
+  // ===== SERVICIOS accordion =====
+  document.querySelectorAll('.svc-row').forEach(row => {
+    row.addEventListener('click', () => {
+      const detail = row.nextElementSibling;
+      const isOpen = detail.classList.contains('open');
+      document.querySelectorAll('.svc-detail.open').forEach(d => d.classList.remove('open'));
+      document.querySelectorAll('.svc-row.open').forEach(r => r.classList.remove('open'));
+      if (!isOpen) { detail.classList.add('open'); row.classList.add('open'); }
+    });
+  });
+
+  // ===== LIGHTBOX =====
+  const projs = [...document.querySelectorAll('.proj')];
+  const lb = document.getElementById('lightbox'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap');
+  let idx = 0;
+  const openLb = i => {
+    idx = (i + projs.length) % projs.length;
+    const p = projs[idx];
+    lbImg.src = p.querySelector('img').src.replace('w=900','w=1600').replace('w=1200','w=1600');
+    lbCap.textContent = p.querySelector('h3').textContent;
+    lb.classList.add('open'); document.body.classList.add('locked');
+  };
+  const closeLb = () => { lb.classList.remove('open'); document.body.classList.remove('locked'); };
+  projs.forEach((p,i) => p.addEventListener('click', () => openLb(i)));
+  document.getElementById('lbClose').onclick = closeLb;
+  document.getElementById('lbPrev').onclick = e => { e.stopPropagation(); openLb(idx-1); };
+  document.getElementById('lbNext').onclick = e => { e.stopPropagation(); openLb(idx+1); };
+  lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') openLb(idx-1);
+    if (e.key === 'ArrowRight') openLb(idx+1);
+  });
+
+  // ===== TESTIMONIOS =====
+  const slides = [...document.querySelectorAll('.slide')];
+  const dots = document.getElementById('tDots');
+  let s = 0, timer;
+  slides.forEach((_,i) => {
+    const d = document.createElement('i');
+    if (i===0) d.classList.add('on');
+    d.onclick = () => go(i);
+    dots.appendChild(d);
+  });
+  function go(i){
+    s = (i + slides.length) % slides.length;
+    slides.forEach((sl,j) => sl.classList.toggle('on', j===s));
+    [...dots.children].forEach((d,j) => d.classList.toggle('on', j===s));
+    restart();
+  }
+  function restart(){ clearInterval(timer); timer = setInterval(() => go(s+1), 6000); }
+  document.getElementById('tNext').onclick = () => go(s+1);
+  document.getElementById('tPrev').onclick = () => go(s-1);
+  restart();
+
+  // ===== FORMS =====
   document.getElementById('contactForm').addEventListener('submit', e => {
     e.preventDefault();
     const f = e.target;
-    const nombre = f.nombre.value.trim(), correo = f.correo.value.trim(),
-          tel = f.telefono.value.trim(), msg = f.mensaje.value.trim();
-    if (!nombre || !correo || !msg) {
-      alert('Por favor completa nombre, correo y mensaje.');
-      return;
-    }
-    const body = `Nombre: ${nombre}%0D%0ACorreo: ${correo}%0D%0ATeléfono: ${tel || 'No indicado'}%0D%0A%0D%0AMensaje:%0D%0A${encodeURIComponent(msg)}`;
-    window.location.href = `mailto:info@sslcolombia.com?subject=${encodeURIComponent('Solicitud de información — ' + nombre)}&body=${body}`;
-    document.getElementById('formOk').style.display = 'block';
-    setTimeout(() => document.getElementById('formOk').style.display = 'none', 6000);
+    const nombre=f.nombre.value.trim(), correo=f.correo.value.trim(), tel=f.telefono.value.trim(), msg=f.mensaje.value.trim();
+    if (!nombre || !correo || !msg) { alert('Por favor completa nombre, correo y mensaje.'); return; }
+    const body = `Nombre: ${nombre}%0D%0ACorreo: ${correo}%0D%0ATeléfono: ${tel||'No indicado'}%0D%0A%0D%0AMensaje:%0D%0A${encodeURIComponent(msg)}`;
+    window.location.href = `mailto:info@sslcolombia.com?subject=${encodeURIComponent('Solicitud de información — '+nombre)}&body=${body}`;
+    document.getElementById('formOk').style.display='block';
+    setTimeout(() => document.getElementById('formOk').style.display='none', 6000);
   });
-
   document.getElementById('newsForm').addEventListener('submit', e => {
     e.preventDefault();
     const email = e.target.querySelector('input').value.trim();
     if (!email) return;
-    window.location.href = `mailto:info@sslcolombia.com?subject=${encodeURIComponent('Suscripción a la newsletter')}&body=${encodeURIComponent('Quiero suscribirme a la newsletter con el correo: ' + email)}`;
+    window.location.href = `mailto:info@sslcolombia.com?subject=${encodeURIComponent('Suscripción a la newsletter')}&body=${encodeURIComponent('Quiero suscribirme con el correo: '+email)}`;
     const btn = e.target.querySelector('button');
-    btn.textContent = '¡Listo!';
-    setTimeout(() => btn.textContent = 'Enviar', 4000);
+    btn.textContent='¡Listo!'; setTimeout(() => btn.textContent='Enviar', 4000);
     e.target.reset();
   });
 
-  // Modal política de datos
+  // ===== MODAL POLÍTICA =====
   const modal = document.getElementById('policyModal');
-  document.getElementById('policyBtn').addEventListener('click', ev => { ev.preventDefault(); modal.classList.add('open'); });
-  document.getElementById('policyClose').addEventListener('click', () => modal.classList.remove('open'));
-  modal.addEventListener('click', ev => { if (ev.target === modal) modal.classList.remove('open'); });
-  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') modal.classList.remove('open'); });
+  const openModal = ev => { ev.preventDefault(); modal.classList.add('open'); };
+  document.getElementById('policyBtn').addEventListener('click', openModal);
+  document.getElementById('policyInline').addEventListener('click', openModal);
+  document.getElementById('policyClose').onclick = () => modal.classList.remove('open');
+  modal.addEventListener('click', e => { if (e.target===modal) modal.classList.remove('open'); });
+  document.addEventListener('keydown', e => { if (e.key==='Escape') modal.classList.remove('open'); });
+
+  // ===== TO TOP =====
+  document.getElementById('toTop').onclick = () => scrollTo({top:0,behavior:'smooth'});
 </script>
 </body>
 </html>
